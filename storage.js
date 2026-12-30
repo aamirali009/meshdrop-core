@@ -99,9 +99,11 @@ function createStorage({ storageDir, downloadsDir }) {
     } catch {}
     if (isExchange) {
       exchangeStore = new Corestore(targetDir)
+      await exchangeStore.ready()
     } else {
       store = new Corestore(targetDir)
       beeCache.clear()
+      await store.ready()
     }
   }
 
@@ -216,7 +218,22 @@ function createStorage({ storageDir, downloadsDir }) {
   // the noise keypair (mesh_store/noise-keypair.json) and the swarm identity
   // are preserved, so connections, trust and transfers keep working.
   async function compactStore() {
-    const names = ['identity', 'devices', 'settings', 'sync', 'transfers', 'history', 'shared', 'partyMedia']
+    const names = [
+      'identity',
+      'devices',
+      'settings',
+      'sync',
+      'transfers',
+      'history',
+      'shared',
+      'partyMedia',
+      'pendingShares',
+      'revokedPeers',
+      'pairingCodes',
+      'visitedSites',
+      'sites',
+      'tunnelShares'
+    ]
     const rows = new Map()
     for (const name of names) {
       try {
@@ -266,8 +283,12 @@ function createStorage({ storageDir, downloadsDir }) {
   }
 
   return {
-    store,
-    exchangeStore,
+    get store() {
+      return store
+    },
+    get exchangeStore() {
+      return exchangeStore
+    },
     getBee,
     computeTopicHash,
     initIdentity,

@@ -505,7 +505,7 @@ class MeshEngine extends EventEmitter {
     })
 
     this.replicationScope = new ReplicationScope({
-      exchangeStore: this.storage.exchangeStore,
+      exchangeStore: () => this.storage.exchangeStore,
       isPeerTrusted: (peerId) => this.peers.get(peerId)?.pairing?.trusted === true,
       onStream: (stream) => this.metricsCollector?.trackStream(stream)
     })
@@ -1367,6 +1367,8 @@ class MeshEngine extends EventEmitter {
   async compactStorage() {
     if (this.storage && typeof this.storage.compactStore === 'function') {
       await this.storage.compactStore()
+      // Clear component-level bee caches so they don't hold closed Hyperbee cores.
+      if (this.syncEngine && this.syncEngine._beeCache) this.syncEngine._beeCache.clear()
       // Refresh the in-memory identity against the rebuilt store.
       try {
         await this.storage.initIdentity()

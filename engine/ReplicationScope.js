@@ -8,10 +8,14 @@ const META_NAME = 'exchange-metadata'
 
 class ReplicationScope {
   constructor({ exchangeStore, isPeerTrusted, onStream }) {
-    this.exchangeStore = exchangeStore
+    this._getExchangeStore = typeof exchangeStore === 'function' ? exchangeStore : () => exchangeStore
     this.isPeerTrusted = isPeerTrusted || (() => true)
     this.onStream = onStream || (() => {})
     this.streams = new Map()
+  }
+
+  get exchangeStore() {
+    return this._getExchangeStore()
   }
 
   async init() {
